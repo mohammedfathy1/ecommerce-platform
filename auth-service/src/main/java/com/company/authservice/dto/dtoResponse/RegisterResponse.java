@@ -7,7 +7,6 @@ public record RegisterResponse(
         UUID id,
         String firstName,
         String lastName,
-        String email,
-        String message
+        String email
 ) {
 }

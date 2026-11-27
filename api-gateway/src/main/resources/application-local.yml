@@ -1,19 +1,27 @@
 spring:
+  application:
+    name: api-gateway
+
   cloud:
     gateway:
-      routes:
-        - id: user-service-route
-          uri: ${USER_SERVICE_URL:http://localhost:8081}
-          predicates:
-            - Path=/api/users/**
-          filters:
-            - AddRequestHeader=X-Gateway-Source, api-gateway
+      server:
+        webflux:
+          routes:
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/v1/auth/**
 
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,gateway
-  endpoint:
-    gateway:
-      access: read-only
+            - id: user-service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/users/**
+
+
+jwt:
+  secret: ${JWT_SECRET}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
